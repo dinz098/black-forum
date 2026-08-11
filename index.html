@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BLACK FORUM - Chat Real-time</title>
+    <!-- Font Awesome untuk icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        /* ===== RESET & GLOBAL ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: #0b0b0b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 90vh;
+            max-height: 800px;
+            background: #141414;
+            border-radius: 32px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 80px rgba(100, 0, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #2a2a2a;
+            position: relative;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: linear-gradient(135deg, #0a0a0a, #1a0a2e);
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a1a4a;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-left .logo-icon {
+            font-size: 24px;
+            color: #a855f7;
+            filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.4));
+        }
+
+        .header-left .brand {
+            font-size: 20px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #a855f7, #d946ef, #a855f7);
+            background-size: 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s ease-in-out infinite;
+            letter-spacing: 1px;
+        }
+
+        @keyframes shimmer {
+            0%,
+            100% {
+                background-position: 0% center;
+            }
+            50% {
+                background-position: 200% center;
+            }
+        }
+
+        .header .status {
+            font-size: 11px;
+            color: #4ade80;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(74, 222, 128, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(74, 222, 128, 0.2);
+        }
+
+        .header .status .dot {
+            width: 7px;
+            height: 7px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(0.8);
+            }
+        }
+
+        /* ===== CHAT AREA ===== */
+        .chat-area {
+            flex: 1;
+            padding: 16px 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #0f0f0f;
+            scroll-behavior: smooth;
+        }
+
+        .chat-area::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .chat-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-area::-webkit-scrollbar-thumb {
+            background: #2a2a4a;
+            border-radius: 10px;
+        }
+
+        /* ===== MESSAGE BUBBLES ===== */
+        .message {
+            max-width: 82%;
+            padding: 10px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            animation: fade-in 0.3s ease;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        @keyframes fade-in {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.received {
+            align-self: flex-start;
+            background: #1e1e2e;
+            color: #e2e8f0;
+            border-bottom-left-radius: 4px;
+            border: 1px solid #2a2a3e;
+        }
+
+        .message .msg-time {
+            font-size: 9px;
+            opacity: 0.5;
+            margin-top: 4px;
+            display: block;
+            text-align: right;
+        }
+
+        .message .msg-sender {
+            font-size: 11px;
+            font-weight: 700;
+            color: #a855f7;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* ===== SYSTEM MESSAGE ===== */
+        .system-msg {
+            text-align: center;
+            font-size: 11px;
+            color: #555;
+            padding: 6px 0;
+            font-style: italic;
+            letter-spacing: 0.3px;
+        }
+
+        /* ===== TYPING INDICATOR ===== */
+        .typing-indicator {
+            align-self: flex-start;
+            background: #1a1a2a;
+            padding: 10px 18px;
+            border-radius: 20px;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #2a2a3e;
+            font-size: 13px;
+            color: #888;
+        }
+
+        .typing-indicator.show {
+            display: flex;
+        }
+
+        .typing-indicator .dots span {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            background: #a855f7;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing-bounce 1.4s infinite both;
+        }
+
+        .typing-indicator .dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .typing-indicator .dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing-bounce {
+            0%,
+            80%,
+            100% {
+                transform: scale(0.6);
+                opacity: 0.4;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ===== INPUT AREA ===== */
+        .input-area {
+            padding: 14px 18px 18px;
+            background: #0f0f0f;
+            border-top: 1px solid #1f1f2f;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px 18px;
+            border-radius: 30px;
+            border: 1px solid #2a2a3e;
+            background: #1a1a2a;
+            color: #f0f0f0;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.3s, box-shadow 0.3s;
+        }
+
+        .input-area input::placeholder {
+            color: #555;
+        }
+
+        .input-area input:focus {
+            border-color: #7c3aed;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.15);
+        }
+
+        .input-area .btn-send {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .input-area .btn-send:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(124, 58, 237, 0.3);
+        }
+
+        .input-area .btn-send:active {
+            transform: scale(0.95);
+        }
+
+        /* ===== USER INFO BAR ===== */
+        .user-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 18px;
+            background: #0a0a12;
+            border-bottom: 1px solid #1a1a2a;
+            flex-shrink: 0;
+        }
+
+        .user-bar .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .user-bar .username-display {
+            color: #ccc;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .user-bar .username-display span {
+            color: #a855f7;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 500px) {
+            .app-container {
+                height: 100vh;
+                max-height: 100vh;
+                border-radius: 0;
+                padding: 0;
+            }
+            .header {
+                padding: 14px 16px;
+            }
+            .header-left .brand {
+                font-size: 17px;
+            }
+            .chat-area {
+                padding: 12px 14px;
+            }
+            .input-area {
+                padding: 10px 14px 14px;
+            }
+        }
+
+        /* ===== SCROLLBAR GLOBAL ===== */
+        ::-webkit-scrollbar {
+            width: 3px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f0f0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a2a4a;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== APP ===== -->
+    <div class="app-container" id="app">
+
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <i class="fas fa-comment-dots logo-icon"></i>
+                <span class="brand">BLACK FORUM</span>
+            </div>
+            <div class="status">
+                <span class="dot"></span>
+                <span id="connectionStatus">Online</span>
+            </div>
+        </div>
+
+        <!-- USER BAR -->
+        <div class="user-bar">
+            <div class="avatar" id="avatarDisplay">G</div>
+            <div class="username-display">
+                Chat sebagai <span id="usernameDisplay">Guest</span>
+            </div>
+            <div style="margin-left:auto;display:flex;gap:8px;">
+                <button onclick="changeUsername()" style="background:none;border:none;color:#7c3aed;cursor:pointer;font-size:13px;">
+                    <i class="fas fa-user-edit"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- CHAT AREA -->
+        <div class="chat-area" id="chatArea">
+            <div class="system-msg">✦ Selamat datang di BLACK FORUM ✦</div>
+            <div class="system-msg">Ketik pesan & kirim — semua orang bisa lihat</div>
+        </div>
+
+        <!-- TYPING INDICATOR -->
+        <div class="typing-indicator" id="typingIndicator">
+            <span>Seseorang sedang mengetik</span>
+            <span class="dots">
+                <span></span><span></span><span></span>
+            </span>
+        </div>
+
+        <!-- INPUT -->
+        <div class="input-area">
+            <input type="text" id="messageInput" placeholder="Ketik pesan..." autofocus />
+            <button class="btn-send" id="sendBtn">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ===== SOCKET.IO CLIENT ===== -->
+    <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+
+    <script>
+        // ============================================================
+        //  KONFIGURASI
+        // ============================================================
+        const SOCKET_URL = window.location.origin; // otomatis pakai server yg sama
+
+        // ============================================================
+        //  STATE
+        // ============================================================
+        let myUsername = localStorage.getItem('bf_username') || 'Guest_' + Math.floor(Math.random() * 9999);
+        let socket = null;
+        let isConnected = false;
+
+        // ============================================================
+        //  DOM REFS
+        // ============================================================
+        const chatArea = document.getElementById('chatArea');
+        const msgInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const usernameDisplay = document.getElementById('usernameDisplay');
+        const avatarDisplay = document.getElementById('avatarDisplay');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const connectionStatus = document.getElementById('connectionStatus');
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+        function init() {
+            updateUserUI();
+            connectSocket();
+            setupEventListeners();
+            msgInput.focus();
+        }
+
+        // ============================================================
+        //  SOCKET
+        // ============================================================
+        function connectSocket() {
+            socket = io(SOCKET_URL, {
+                reconnectionAttempts: 10,
+                reconnectionDelay: 1000,
+            });
+
+            socket.on('connect', () => {
+                isConnected = true;
+                connectionStatus.textContent = 'Online';
+                connectionStatus.style.color = '#4ade80';
+                addSystemMessage('✅ Terhubung ke server BLACK FORUM');
+                // kirim username ke server
+                socket.emit('set-username', myUsername);
+            });
+
+            socket.on('disconnect', () => {
+                isConnected = false;
+                connectionStatus.textContent = 'Offline';
+                connectionStatus.style.color = '#f87171';
+                addSystemMessage('⚠️ Koneksi terputus, mencoba ulang...');
+            });
+
+            socket.on('connect_error', () => {
+                addSystemMessage('❌ Gagal konek ke server. Pastikan server jalan!');
+            });
+
+            // ===== TERIMA PESAN =====
+            socket.on('chat-message', (data) => {
+                const isMine = data.username === myUsername;
+                addMessage(data.username, data.message, data.time, isMine);
+                scrollToBottom();
+            });
+
+            // ===== USER JOIN =====
+            socket.on('user-joined', (username) => {
+                addSystemMessage(`👤 ${username} bergabung ke BLACK FORUM`);
+            });
+
+            // ===== USER LEFT =====
+            socket.on('user-left', (username) => {
+                addSystemMessage(`👋 ${username} meninggalkan forum`);
+            });
+
+            // ===== TYPING =====
+            socket.on('user-typing', (username) => {
+                if (username !== myUsername) {
+                    typingIndicator.querySelector('span:first-child').textContent =
+                        `${username} sedang mengetik`;
+                    typingIndicator.classList.add('show');
+                    clearTimeout(window.typingTimeout);
+                    window.typingTimeout = setTimeout(() => {
+                        typingIndicator.classList.remove('show');
+                    }, 2000);
+                }
+            });
+
+            // ===== ONLINE USERS =====
+            socket.on('online-users', (users) => {
+                // Bisa dipakai buat nampilin daftar online kalo mau
+                console.log('👥 Online users:', users);
+            });
+
+            // ===== UPDATE USERNAME =====
+            socket.on('username-updated', (data) => {
+                if (data.oldUsername === myUsername) {
+                    myUsername = data.newUsername;
+                    localStorage.setItem('bf_username', myUsername);
+                    updateUserUI();
+                    addSystemMessage(`🔄 Username berubah menjadi ${myUsername}`);
+                }
+            });
+        }
+
+        // ============================================================
+        //  FUNGSI CHAT
+        // ============================================================
+        function sendMessage() {
+            const text = msgInput.value.trim();
+            if (!text) return;
+            if (!isConnected) {
+                addSystemMessage('⛔ Tidak terhubung ke server. Coba refresh.');
+                return;
+            }
+
+            const messageData = {
+                username: myUsername,
+                message: text,
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            // Kirim ke server
+            socket.emit('chat-message', messageData);
+
+            // Tampilkan di UI (optimistic)
+            addMessage(myUsername, text, messageData.time, true);
+            msgInput.value = '';
+            msgInput.focus();
+            scrollToBottom();
+
+            // Hapus typing indicator
+            typingIndicator.classList.remove('show');
+        }
+
+        function addMessage(username, message, time, isMine) {
+            const div = document.createElement('div');
+            div.className = `message ${isMine ? 'sent' : 'received'}`;
+
+            if (!isMine) {
+                const sender = document.createElement('span');
+                sender.className = 'msg-sender';
+                sender.textContent = username;
+                div.appendChild(sender);
+            }
+
+            const textNode = document.createTextNode(message);
+            div.appendChild(textNode);
+
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'msg-time';
+            timeSpan.textContent = time || new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            div.appendChild(timeSpan);
+
+            chatArea.appendChild(div);
+        }
+
+        function addSystemMessage(text) {
+            const div = document.createElement('div');
+            div.className = 'system-msg';
+            div.textContent = text;
+            chatArea.appendChild(div);
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            setTimeout(() => {
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }, 50);
+        }
+
+        // ============================================================
+        //  TYPING INDICATOR (kirim ke server)
+        // ============================================================
+        let typingTimeout = null;
+        let isTyping = false;
+
+        msgInput.addEventListener('input', () => {
+            if (!isConnected) return;
+            if (!isTyping && msgInput.value.length > 0) {
+                isTyping = true;
+                socket.emit('typing', myUsername);
+            }
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                isTyping = false;
+            }, 1000);
+        });
+
+        // ============================================================
+        //  USERNAME
+        // ============================================================
+        function changeUsername() {
+            const newName = prompt('Masukkan username baru:', myUsername);
+            if (newName && newName.trim() !== '' && newName.trim() !== myUsername) {
+                const oldName = myUsername;
+                myUsername = newName.trim();
+                localStorage.setItem('bf_username', myUsername);
+                updateUserUI();
+                if (isConnected) {
+                    socket.emit('set-username', myUsername);
+                }
+                addSystemMessage(`🔄 Username berubah dari ${oldName} menjadi ${myUsername}`);
+            }
+        }
+
+        function updateUserUI() {
+            usernameDisplay.textContent = myUsername;
+            avatarDisplay.textContent = myUsername.charAt(0).toUpperCase();
+        }
+
+        // ============================================================
+        //  EVENT LISTENERS
+        // ============================================================
+        function setupEventListeners() {
+            sendBtn.addEventListener('click', sendMessage);
+            msgInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // User bisa ganti username via klik di user-bar
+            document.querySelector('.user-bar .avatar').addEventListener('click', changeUsername);
+        }
+
+        // ============================================================
+        //  START
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+</body>
+</html>
